@@ -1,0 +1,1854 @@
+{
+  "metadata": {
+    "projectName": "Airbnb Clone",
+    "description": "Full-stack rental property marketplace application with user authentication, listing management, and booking system",
+    "languages": ["JavaScript", "JSX"],
+    "frameworks": ["Express.js", "React", "Node.js", "Mongoose"],
+    "databases": ["MongoDB"],
+    "storageService": "Cloudinary",
+    "architecture": "MERN Stack (MongoDB, Express, React, Node.js)",
+    "createdDate": "2024",
+    "version": "1.0.0",
+    "mainPorts": {
+      "backend": 8080,
+      "frontend": 5173
+    },
+    "keyTechnologies": [
+      "JWT Authentication",
+      "bcryptjs for password hashing",
+      "Multer for file handling",
+      "Cloudinary for image storage",
+      "React Context API for state management",
+      "Tailwind CSS for styling"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "backend-index",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "backend/index.js",
+      "layer": "backend",
+      "summary": "Main Express server entry point. Initializes dotenv, configures middleware (CORS, JSON parser, cookie parser), sets up routes, and connects to MongoDB.",
+      "complexity": "medium",
+      "tags": ["entry-point", "server", "middleware", "routes", "database-connection"],
+      "imports": ["express", "cors", "cookie-parser", "dotenv", "db-config", "auth-router", "user-router", "listing-router", "booking-router"],
+      "exports": [],
+      "functions": [
+        {
+          "name": "startServer",
+          "type": "async function",
+          "description": "Starts the Express server and establishes database connection",
+          "complexity": "medium"
+        }
+      ]
+    },
+    {
+      "id": "auth-controller",
+      "type": "file",
+      "name": "auth.controller.js",
+      "filePath": "backend/controllers/auth.controller.js",
+      "layer": "backend",
+      "summary": "Handles authentication operations: user signup, login, password hashing with bcryptjs, and JWT token generation",
+      "complexity": "high",
+      "tags": ["authentication", "user-management", "jwt", "bcryptjs", "validation"],
+      "imports": ["User-model", "bcryptjs", "token-config"],
+      "exports": ["signup", "login"],
+      "functions": [
+        {
+          "name": "signup",
+          "type": "async function",
+          "description": "Creates new user account with email validation, password hashing, and JWT token in HTTP-only cookie",
+          "complexity": "high",
+          "parameters": ["req", "res"],
+          "returns": "User object with id, name, email and JWT token in cookie"
+        },
+        {
+          "name": "login",
+          "type": "async function",
+          "description": "Authenticates existing user by email/password, verifies password with bcryptjs, generates JWT token",
+          "complexity": "high",
+          "parameters": ["req", "res"],
+          "returns": "User object and JWT token in HTTP-only cookie"
+        }
+      ]
+    },
+    {
+      "id": "listing-controller",
+      "type": "file",
+      "name": "listing.controller.js",
+      "filePath": "backend/controllers/listing.controller.js",
+      "layer": "backend",
+      "summary": "Manages listing CRUD operations including image uploads to Cloudinary, validation, and database persistence",
+      "complexity": "high",
+      "tags": ["file-upload", "cloudinary", "image-handling", "validation", "crud"],
+      "imports": ["Cloudinary-config", "Listing-model", "User-model"],
+      "exports": ["addListing", "getListing", "updateListing", "deleteListing"],
+      "functions": [
+        {
+          "name": "addListing",
+          "type": "async function",
+          "description": "Creates new listing with 3 images, uploads to Cloudinary, saves URLs to database",
+          "complexity": "high",
+          "parameters": ["req", "res"],
+          "requiredFields": ["title", "description", "rent", "city", "landMark", "category", "image1", "image2", "image3"]
+        },
+        {
+          "name": "getListing",
+          "type": "async function",
+          "description": "Retrieves all listings or single listing by ID with populated host information",
+          "complexity": "medium"
+        },
+        {
+          "name": "updateListing",
+          "type": "async function",
+          "description": "Updates listing details and replaces images if provided",
+          "complexity": "high"
+        },
+        {
+          "name": "deleteListing",
+          "type": "async function",
+          "description": "Removes listing and associated booking records from database",
+          "complexity": "medium"
+        }
+      ]
+    },
+    {
+      "id": "booking-controller",
+      "type": "file",
+      "name": "booking.controller.js",
+      "filePath": "backend/controllers/booking.controller.js",
+      "layer": "backend",
+      "summary": "Handles booking creation, retrieval, status updates, and booking history management",
+      "complexity": "high",
+      "tags": ["bookings", "reservation", "date-validation", "payment"],
+      "imports": ["Booking-model", "Listing-model", "User-model"],
+      "exports": ["createBooking", "getBooking", "updateBooking", "deleteBooking"],
+      "functions": [
+        {
+          "name": "createBooking",
+          "type": "async function",
+          "description": "Creates new booking with date range validation, guest count, and price calculation",
+          "complexity": "high"
+        },
+        {
+          "name": "getBooking",
+          "type": "async function",
+          "description": "Retrieves all bookings or specific booking with populated references",
+          "complexity": "medium"
+        },
+        {
+          "name": "updateBooking",
+          "type": "async function",
+          "description": "Updates booking status and details",
+          "complexity": "medium"
+        },
+        {
+          "name": "deleteBooking",
+          "type": "async function",
+          "description": "Removes booking and updates listing's booked status",
+          "complexity": "medium"
+        }
+      ]
+    },
+    {
+      "id": "user-controller",
+      "type": "file",
+      "name": "user.controller.js",
+      "filePath": "backend/controllers/user.controller.js",
+      "layer": "backend",
+      "summary": "Manages user profile operations including retrieving user data, listings, and bookings",
+      "complexity": "medium",
+      "tags": ["user-profile", "user-data", "listings", "bookings"],
+      "imports": ["User-model"],
+      "exports": ["getUser", "getUserListings", "getUserBookings"],
+      "functions": [
+        {
+          "name": "getUser",
+          "type": "async function",
+          "description": "Retrieves authenticated user's profile information",
+          "complexity": "medium"
+        },
+        {
+          "name": "getUserListings",
+          "type": "async function",
+          "description": "Gets all listings created by authenticated user with populated details",
+          "complexity": "medium"
+        },
+        {
+          "name": "getUserBookings",
+          "type": "async function",
+          "description": "Gets all bookings made by authenticated user with listing details",
+          "complexity": "medium"
+        }
+      ]
+    },
+    {
+      "id": "user-model",
+      "type": "file",
+      "name": "user.model.js",
+      "filePath": "backend/models/user.model.js",
+      "layer": "database",
+      "summary": "MongoDB schema for User collection with email uniqueness, password encryption, and array references to listings and bookings",
+      "complexity": "low",
+      "tags": ["schema", "mongodb", "user-data", "validation"],
+      "imports": ["mongoose"],
+      "exports": ["User"],
+      "classes": [
+        {
+          "name": "userSchema",
+          "type": "Mongoose Schema",
+          "description": "Defines user document structure",
+          "fields": {
+            "name": "String (required)",
+            "email": "String (unique, required)",
+            "password": "String (required, hashed)",
+            "listings": "ObjectId[] (references to Listing documents)",
+            "bookings": "ObjectId[] (references to Booking documents)",
+            "timestamps": "automatically added (createdAt, updatedAt)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "listing-model",
+      "type": "file",
+      "name": "listing.model.js",
+      "filePath": "backend/models/listing.model.js",
+      "layer": "database",
+      "summary": "MongoDB schema for Listing collection with property details, images, host reference, and booking tracking",
+      "complexity": "low",
+      "tags": ["schema", "mongodb", "property", "images"],
+      "imports": ["mongoose"],
+      "exports": ["Listing"],
+      "classes": [
+        {
+          "name": "listingSchema",
+          "type": "Mongoose Schema",
+          "description": "Defines listing document structure",
+          "fields": {
+            "title": "String (required)",
+            "description": "String (required)",
+            "rent": "Number (required)",
+            "city": "String (required)",
+            "landMark": "String (required)",
+            "category": "String (required)",
+            "host": "ObjectId (reference to User, required)",
+            "image1": "String (Cloudinary URL)",
+            "image2": "String (Cloudinary URL)",
+            "image3": "String (Cloudinary URL)",
+            "isBooked": "Boolean (default false)",
+            "bookings": "ObjectId[] (references to Booking documents)",
+            "timestamps": "automatically added"
+          }
+        }
+      ]
+    },
+    {
+      "id": "booking-model",
+      "type": "file",
+      "name": "booking.model.js",
+      "filePath": "backend/models/booking.model.js",
+      "layer": "database",
+      "summary": "MongoDB schema for Booking collection with dates, guest information, pricing, and status tracking",
+      "complexity": "low",
+      "tags": ["schema", "mongodb", "reservation", "dates"],
+      "imports": ["mongoose"],
+      "exports": ["Booking"],
+      "classes": [
+        {
+          "name": "bookingSchema",
+          "type": "Mongoose Schema",
+          "description": "Defines booking document structure",
+          "fields": {
+            "author": "ObjectId (reference to User who booked)",
+            "listing": "ObjectId (reference to Listing being booked)",
+            "checkin": "Date (required)",
+            "checkout": "Date (required)",
+            "guests": "Number (required)",
+            "status": "String (confirmed/pending/cancelled)",
+            "totalPrice": "Number (calculated price)",
+            "timestamps": "automatically added"
+          }
+        }
+      ]
+    },
+    {
+      "id": "isauth-middleware",
+      "type": "file",
+      "name": "isAuth.js",
+      "filePath": "backend/Middleware/isAuth.js",
+      "layer": "authentication",
+      "summary": "JWT authentication middleware that verifies tokens from cookies and attaches userId to requests",
+      "complexity": "medium",
+      "tags": ["middleware", "jwt", "authentication", "protection"],
+      "imports": ["jsonwebtoken"],
+      "exports": ["isAuth"],
+      "functions": [
+        {
+          "name": "isAuth",
+          "type": "async middleware function",
+          "description": "Extracts JWT from cookies, verifies signature and expiration, attaches userId to request",
+          "complexity": "medium",
+          "parameters": ["req", "res", "next"],
+          "returns": "Calls next() if token valid, returns 401 error if invalid"
+        }
+      ]
+    },
+    {
+      "id": "multer-middleware",
+      "type": "file",
+      "name": "multer.js",
+      "filePath": "backend/Middleware/multer.js",
+      "layer": "file-upload",
+      "summary": "Multer configuration for multipart form data parsing and file field extraction",
+      "complexity": "low",
+      "tags": ["middleware", "file-upload", "multipart-form"],
+      "imports": ["multer"],
+      "exports": ["upload"],
+      "functions": [
+        {
+          "name": "upload",
+          "type": "Multer instance",
+          "description": "Configures multer to handle 3 image file fields from form data",
+          "complexity": "low"
+        }
+      ]
+    },
+    {
+      "id": "cloudinary-config",
+      "type": "file",
+      "name": "cloudinary.js",
+      "filePath": "backend/config/cloudinary.js",
+      "layer": "file-upload",
+      "summary": "Handles Cloudinary SDK initialization and file upload utility with lazy initialization pattern",
+      "complexity": "medium",
+      "tags": ["configuration", "cloudinary", "cdn", "image-storage"],
+      "imports": ["cloudinary", "fs"],
+      "exports": ["uploadOnCloudinary"],
+      "functions": [
+        {
+          "name": "initializeCloudinary",
+          "type": "function",
+          "description": "Initializes Cloudinary SDK with credentials from environment variables (lazy initialization)",
+          "complexity": "low"
+        },
+        {
+          "name": "uploadOnCloudinary",
+          "type": "async function",
+          "description": "Uploads file to Cloudinary CDN, returns secure URL, deletes local file copy",
+          "complexity": "medium",
+          "parameters": ["filePath"],
+          "returns": "Cloudinary upload response with secure_url"
+        }
+      ]
+    },
+    {
+      "id": "token-config",
+      "type": "file",
+      "name": "token.js",
+      "filePath": "backend/config/token.js",
+      "layer": "authentication",
+      "summary": "JWT token generation utility that creates signed tokens with user ID and expiration",
+      "complexity": "low",
+      "tags": ["jwt", "configuration", "token-generation"],
+      "imports": ["jsonwebtoken"],
+      "exports": ["getToken"],
+      "functions": [
+        {
+          "name": "getToken",
+          "type": "function",
+          "description": "Generates JWT token with user ID payload and 7-day expiration",
+          "complexity": "low",
+          "parameters": ["user"],
+          "returns": "Signed JWT token string"
+        }
+      ]
+    },
+    {
+      "id": "db-config",
+      "type": "file",
+      "name": "db.js",
+      "filePath": "backend/config/db.js",
+      "layer": "database",
+      "summary": "MongoDB connection handler using Mongoose with error handling",
+      "complexity": "low",
+      "tags": ["configuration", "database", "mongodb", "mongoose"],
+      "imports": ["mongoose"],
+      "exports": ["connectDb"],
+      "functions": [
+        {
+          "name": "connectDb",
+          "type": "async function",
+          "description": "Establishes connection to MongoDB using MONGODB_URL from environment variables",
+          "complexity": "low",
+          "parameters": [],
+          "returns": "Promise that resolves when connection is established"
+        }
+      ]
+    },
+    {
+      "id": "auth-routes",
+      "type": "file",
+      "name": "routes.auth.js",
+      "filePath": "backend/routes/routes.auth.js",
+      "layer": "backend",
+      "summary": "Express router for authentication endpoints: signup, login, logout",
+      "complexity": "low",
+      "tags": ["routing", "authentication", "endpoints"],
+      "imports": ["auth-controller"],
+      "exports": ["authRouter"],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/signup",
+          "description": "Create new user account",
+          "handler": "signup"
+        },
+        {
+          "method": "POST",
+          "path": "/login",
+          "description": "Authenticate existing user",
+          "handler": "login"
+        },
+        {
+          "method": "POST",
+          "path": "/logout",
+          "description": "Clear authentication cookie",
+          "handler": "inline handler"
+        }
+      ]
+    },
+    {
+      "id": "listing-routes",
+      "type": "file",
+      "name": "listing.routes.js",
+      "filePath": "backend/routes/listing.routes.js",
+      "layer": "backend",
+      "summary": "Express router for listing endpoints with image upload middleware",
+      "complexity": "medium",
+      "tags": ["routing", "endpoints", "file-upload"],
+      "imports": ["listing-controller", "multer-middleware", "isauth-middleware"],
+      "exports": ["listingRouter"],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/add",
+          "description": "Create new listing with 3 images",
+          "middleware": ["isAuth", "multer"],
+          "handler": "addListing"
+        },
+        {
+          "method": "GET",
+          "path": "/get",
+          "description": "Get all listings",
+          "handler": "getListing"
+        },
+        {
+          "method": "GET",
+          "path": "/get/:id",
+          "description": "Get single listing by ID",
+          "handler": "getListing"
+        },
+        {
+          "method": "PUT",
+          "path": "/update/:id",
+          "description": "Update listing details and images",
+          "middleware": ["isAuth", "multer"],
+          "handler": "updateListing"
+        },
+        {
+          "method": "DELETE",
+          "path": "/delete/:id",
+          "description": "Delete listing",
+          "middleware": ["isAuth"],
+          "handler": "deleteListing"
+        }
+      ]
+    },
+    {
+      "id": "booking-routes",
+      "type": "file",
+      "name": "booking.routes.js",
+      "filePath": "backend/routes/booking.routes.js",
+      "layer": "backend",
+      "summary": "Express router for booking endpoints",
+      "complexity": "low",
+      "tags": ["routing", "endpoints", "bookings"],
+      "imports": ["booking-controller", "isauth-middleware"],
+      "exports": ["bookingRouter"],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/create",
+          "description": "Create new booking",
+          "middleware": ["isAuth"],
+          "handler": "createBooking"
+        },
+        {
+          "method": "GET",
+          "path": "/get",
+          "description": "Get all bookings",
+          "handler": "getBooking"
+        },
+        {
+          "method": "GET",
+          "path": "/get/:id",
+          "description": "Get booking by ID",
+          "handler": "getBooking"
+        },
+        {
+          "method": "PUT",
+          "path": "/update/:id",
+          "description": "Update booking",
+          "middleware": ["isAuth"],
+          "handler": "updateBooking"
+        },
+        {
+          "method": "DELETE",
+          "path": "/delete/:id",
+          "description": "Delete booking",
+          "middleware": ["isAuth"],
+          "handler": "deleteBooking"
+        }
+      ]
+    },
+    {
+      "id": "user-routes",
+      "type": "file",
+      "name": "user.route.js",
+      "filePath": "backend/routes/user.route.js",
+      "layer": "backend",
+      "summary": "Express router for user profile endpoints",
+      "complexity": "low",
+      "tags": ["routing", "endpoints", "user-profile"],
+      "imports": ["user-controller", "isauth-middleware"],
+      "exports": ["userRouter"],
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/profile",
+          "description": "Get authenticated user profile",
+          "middleware": ["isAuth"],
+          "handler": "getUser"
+        },
+        {
+          "method": "GET",
+          "path": "/listings",
+          "description": "Get user's listings",
+          "middleware": ["isAuth"],
+          "handler": "getUserListings"
+        },
+        {
+          "method": "GET",
+          "path": "/bookings",
+          "description": "Get user's bookings",
+          "middleware": ["isAuth"],
+          "handler": "getUserBookings"
+        }
+      ]
+    },
+    {
+      "id": "app-jsx",
+      "type": "file",
+      "name": "App.jsx",
+      "filePath": "frontend/src/App.jsx",
+      "layer": "frontend",
+      "summary": "Main React application component with route definitions and authentication state handling",
+      "complexity": "medium",
+      "tags": ["routing", "react", "authentication", "pages"],
+      "imports": ["react", "react-router", "pages", "contexts"],
+      "exports": ["App"],
+      "functions": [
+        {
+          "name": "App",
+          "type": "React component",
+          "description": "Defines all application routes with protected route logic based on userData context",
+          "complexity": "medium",
+          "routes": [
+            { "path": "/", "component": "Home", "protected": false },
+            { "path": "/login", "component": "Login", "protected": false },
+            { "path": "/signup", "component": "SignUp", "protected": false },
+            { "path": "/listing/:id", "component": "ListingDetails", "protected": false },
+            { "path": "/listing/page1", "component": "ListingPage1", "protected": true },
+            { "path": "/listing/page2", "component": "ListingPage2", "protected": true },
+            { "path": "/listing/page3", "component": "ListingPage3", "protected": true },
+            { "path": "/listings/:id/edit", "component": "EditListing", "protected": true },
+            { "path": "/my-listings", "component": "MyListings", "protected": true },
+            { "path": "/my-bookings", "component": "MyBookings", "protected": true },
+            { "path": "/add-listing", "component": "AddListing", "protected": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "user-context",
+      "type": "file",
+      "name": "User.Context.jsx",
+      "filePath": "frontend/src/context/User.Context.jsx",
+      "layer": "frontend",
+      "summary": "React Context provider for managing user authentication state and loading status",
+      "complexity": "medium",
+      "tags": ["context", "state-management", "authentication", "provider"],
+      "imports": ["react"],
+      "exports": ["UserDataContext", "UserDataProvider"],
+      "components": [
+        {
+          "name": "UserDataContext",
+          "type": "React Context",
+          "description": "Stores user authentication data and loading state"
+        },
+        {
+          "name": "UserDataProvider",
+          "type": "React Provider Component",
+          "description": "Provides user data context to entire application with verification on mount",
+          "stateProperties": {
+            "userData": "User object or null",
+            "isLoading": "Boolean indicating authentication check in progress",
+            "setUserData": "Setter function for userData",
+            "setIsLoading": "Setter function for isLoading"
+          }
+        }
+      ]
+    },
+    {
+      "id": "auth-context",
+      "type": "file",
+      "name": "AuthContext.jsx",
+      "filePath": "frontend/src/context/AuthContext.jsx",
+      "layer": "frontend",
+      "summary": "React Context provider for authentication configuration (server URL, loading state, error handling)",
+      "complexity": "low",
+      "tags": ["context", "state-management", "configuration"],
+      "imports": ["react"],
+      "exports": ["AuthDataContext", "AuthProvider"],
+      "components": [
+        {
+          "name": "AuthDataContext",
+          "type": "React Context",
+          "description": "Stores authentication configuration and UI state"
+        },
+        {
+          "name": "AuthProvider",
+          "type": "React Provider Component",
+          "description": "Provides authentication configuration throughout app",
+          "stateProperties": {
+            "serverUrl": "Backend server URL",
+            "loading": "Global loading indicator",
+            "error": "Global error messages",
+            "success": "Global success messages"
+          }
+        }
+      ]
+    },
+    {
+      "id": "listing-context",
+      "type": "file",
+      "name": "ListingContext.jsx",
+      "filePath": "frontend/src/context/ListingContext.jsx",
+      "layer": "frontend",
+      "summary": "React Context provider for managing listings data and pagination state",
+      "complexity": "medium",
+      "tags": ["context", "state-management", "listings", "pagination"],
+      "imports": ["react"],
+      "exports": ["ListingDataContext", "ListingProvider"],
+      "components": [
+        {
+          "name": "ListingDataContext",
+          "type": "React Context",
+          "description": "Stores all listings and current page/filter state"
+        },
+        {
+          "name": "ListingProvider",
+          "type": "React Provider Component",
+          "description": "Manages listing data fetching and pagination",
+          "stateProperties": {
+            "listings": "Array of all listings",
+            "filteredListings": "Listings matching current filters",
+            "currentPage": "Current pagination page",
+            "itemsPerPage": "Number of listings per page"
+          }
+        }
+      ]
+    },
+    {
+      "id": "home-page",
+      "type": "file",
+      "name": "Home.jsx",
+      "filePath": "frontend/src/pages/Home.jsx",
+      "layer": "frontend",
+      "summary": "Landing page displaying featured listings with search/filter functionality",
+      "complexity": "medium",
+      "tags": ["page", "listings-display", "search", "component"],
+      "imports": ["react", "contexts", "components"],
+      "exports": ["Home"],
+      "components": [
+        {
+          "name": "Home",
+          "type": "React page component",
+          "description": "Main landing page with listing grid, search, and filters"
+        }
+      ]
+    },
+    {
+      "id": "login-page",
+      "type": "file",
+      "name": "Login.jsx",
+      "filePath": "frontend/src/pages/Login.jsx",
+      "layer": "frontend",
+      "summary": "Login form page for existing users to authenticate",
+      "complexity": "medium",
+      "tags": ["page", "authentication", "form"],
+      "imports": ["react", "axios", "contexts"],
+      "exports": ["Login"],
+      "components": [
+        {
+          "name": "Login",
+          "type": "React page component",
+          "description": "Form-based login with email and password input"
+        }
+      ]
+    },
+    {
+      "id": "signup-page",
+      "type": "file",
+      "name": "Signup.jsx",
+      "filePath": "frontend/src/pages/Signup.jsx",
+      "layer": "frontend",
+      "summary": "Registration form page for new users to create accounts",
+      "complexity": "medium",
+      "tags": ["page", "authentication", "form", "user-registration"],
+      "imports": ["react", "axios", "contexts"],
+      "exports": ["SignUp"],
+      "components": [
+        {
+          "name": "SignUp",
+          "type": "React page component",
+          "description": "Registration form with name, email, and password fields"
+        }
+      ]
+    },
+    {
+      "id": "addlisting-page",
+      "type": "file",
+      "name": "AddListing.jsx",
+      "filePath": "frontend/src/pages/AddListing.jsx",
+      "layer": "frontend",
+      "summary": "Multi-step form for creating new listings with property details and image uploads",
+      "complexity": "high",
+      "tags": ["page", "form", "file-upload", "listings", "multi-step"],
+      "imports": ["react", "axios", "contexts", "ListingPage1-3"],
+      "exports": ["AddListing"],
+      "components": [
+        {
+          "name": "AddListing",
+          "type": "React page component",
+          "description": "3-step form workflow for creating listings with image upload"
+        }
+      ]
+    },
+    {
+      "id": "listingpage1-component",
+      "type": "file",
+      "name": "ListingPage1.jsx",
+      "filePath": "frontend/src/pages/ListingPage1.jsx",
+      "layer": "frontend",
+      "summary": "Step 1 of listing creation form - basic property information (title, description, rent)",
+      "complexity": "medium",
+      "tags": ["form-step", "component", "property-details"],
+      "imports": ["react"],
+      "exports": ["ListingPage1"],
+      "components": [
+        {
+          "name": "ListingPage1",
+          "type": "React form component",
+          "description": "Collects basic property information"
+        }
+      ]
+    },
+    {
+      "id": "listingpage2-component",
+      "type": "file",
+      "name": "ListingPage2.jsx",
+      "filePath": "frontend/src/pages/ListingPage2.jsx",
+      "layer": "frontend",
+      "summary": "Step 2 of listing creation form - location and category details",
+      "complexity": "medium",
+      "tags": ["form-step", "component", "location"],
+      "imports": ["react"],
+      "exports": ["ListingPage2"],
+      "components": [
+        {
+          "name": "ListingPage2",
+          "type": "React form component",
+          "description": "Collects location and category information"
+        }
+      ]
+    },
+    {
+      "id": "listingpage3-component",
+      "type": "file",
+      "name": "ListingPage3.jsx",
+      "filePath": "frontend/src/pages/ListingPage3.jsx",
+      "layer": "frontend",
+      "summary": "Step 3 of listing creation form - image file uploads for property photos",
+      "complexity": "high",
+      "tags": ["form-step", "component", "file-upload", "images"],
+      "imports": ["react", "axios"],
+      "exports": ["ListingPage3"],
+      "components": [
+        {
+          "name": "ListingPage3",
+          "type": "React form component",
+          "description": "Handles image file selection and upload to Cloudinary"
+        }
+      ]
+    },
+    {
+      "id": "listingdetails-page",
+      "type": "file",
+      "name": "ListingDetails.jsx",
+      "filePath": "frontend/src/pages/ListingDetails.jsx",
+      "layer": "frontend",
+      "summary": "Detailed view of single listing with images gallery, booking form, and host information",
+      "complexity": "high",
+      "tags": ["page", "listing-detail", "booking-form", "gallery"],
+      "imports": ["react", "axios", "contexts"],
+      "exports": ["ListingDetails"],
+      "components": [
+        {
+          "name": "ListingDetails",
+          "type": "React page component",
+          "description": "Full listing details with images, description, and booking interface"
+        }
+      ]
+    },
+    {
+      "id": "mylistings-page",
+      "type": "file",
+      "name": "MyListings.jsx",
+      "filePath": "frontend/src/pages/MyListings.jsx",
+      "layer": "frontend",
+      "summary": "Dashboard showing authenticated user's created listings with edit/delete options",
+      "complexity": "medium",
+      "tags": ["page", "user-dashboard", "listings-management"],
+      "imports": ["react", "axios", "contexts"],
+      "exports": ["MyListings"],
+      "components": [
+        {
+          "name": "MyListings",
+          "type": "React page component",
+          "description": "User's listing dashboard with management options"
+        }
+      ]
+    },
+    {
+      "id": "mybookings-page",
+      "type": "file",
+      "name": "MyBookings.jsx",
+      "filePath": "frontend/src/pages/MyBookings.jsx",
+      "layer": "frontend",
+      "summary": "Dashboard showing authenticated user's reservations with booking history and status",
+      "complexity": "medium",
+      "tags": ["page", "user-dashboard", "bookings-management"],
+      "imports": ["react", "axios", "contexts"],
+      "exports": ["MyBookings"],
+      "components": [
+        {
+          "name": "MyBookings",
+          "type": "React page component",
+          "description": "User's booking history and reservations dashboard"
+        }
+      ]
+    },
+    {
+      "id": "editlisting-page",
+      "type": "file",
+      "name": "EditListing.jsx",
+      "filePath": "frontend/src/pages/EditListing.jsx",
+      "layer": "frontend",
+      "summary": "Form for editing existing listing details and replacing images",
+      "complexity": "high",
+      "tags": ["page", "form", "edit", "file-upload"],
+      "imports": ["react", "axios", "contexts"],
+      "exports": ["EditListing"],
+      "components": [
+        {
+          "name": "EditListing",
+          "type": "React page component",
+          "description": "Pre-populated form for editing listing with image replacement"
+        }
+      ]
+    },
+    {
+      "id": "navbar-component",
+      "type": "file",
+      "name": "Navbar.jsx",
+      "filePath": "frontend/src/components/Navbar.jsx",
+      "layer": "frontend",
+      "summary": "Navigation bar component with authentication state-based menu and logo",
+      "complexity": "medium",
+      "tags": ["component", "navigation", "header"],
+      "imports": ["react", "react-router", "contexts"],
+      "exports": ["Navbar"],
+      "components": [
+        {
+          "name": "Navbar",
+          "type": "React component",
+          "description": "Site header with navigation links and user menu"
+        }
+      ]
+    },
+    {
+      "id": "cards-component",
+      "type": "file",
+      "name": "cards.jsx",
+      "filePath": "frontend/src/components/cards.jsx",
+      "layer": "frontend",
+      "summary": "Reusable listing card component for displaying property previews in grid",
+      "complexity": "low",
+      "tags": ["component", "card", "listing-preview"],
+      "imports": ["react", "react-router"],
+      "exports": ["Card"],
+      "components": [
+        {
+          "name": "Card",
+          "type": "React component",
+          "description": "Displays single listing preview with image, title, price, and navigation"
+        }
+      ]
+    },
+    {
+      "id": "hyperspeed-component",
+      "type": "file",
+      "name": "Hyperspeed.jsx",
+      "filePath": "frontend/src/components/Hyperspeed.jsx",
+      "layer": "frontend",
+      "summary": "Visual animation component for hero section or loading states",
+      "complexity": "medium",
+      "tags": ["component", "animation", "visual-effect"],
+      "imports": ["react", "three-js"],
+      "exports": ["Hyperspeed"],
+      "components": [
+        {
+          "name": "Hyperspeed",
+          "type": "React component",
+          "description": "3D animation effect for hero/visual sections"
+        }
+      ]
+    },
+    {
+      "id": "concept-jwt-auth",
+      "type": "concept",
+      "name": "JWT Authentication Flow",
+      "summary": "User signup → password hashing with bcryptjs → JWT token generation → stored in HTTP-only cookie → token sent with every request → middleware verifies and extracts userId",
+      "tags": ["authentication", "security", "jwt", "cookies"],
+      "relatedNodes": ["auth-controller", "isauth-middleware", "token-config"]
+    },
+    {
+      "id": "concept-file-upload",
+      "type": "concept",
+      "name": "File Upload & Cloudinary Integration",
+      "summary": "Frontend sends FormData with files → Multer receives and stores locally → Cloudinary utility uploads to CDN → returns secure URL → local file deleted → URL saved to database",
+      "tags": ["file-upload", "cloudinary", "cdn", "storage"],
+      "relatedNodes": ["multer-middleware", "cloudinary-config", "listing-controller"]
+    },
+    {
+      "id": "concept-state-management",
+      "type": "concept",
+      "name": "React Context State Management",
+      "summary": "3 context providers (UserData, Auth, Listing) manage application state without Redux - UserDataProvider wraps app and provides auth state, ListingProvider manages listings data, AuthProvider supplies config values",
+      "tags": ["state-management", "context-api", "react"],
+      "relatedNodes": ["user-context", "auth-context", "listing-context", "app-jsx"]
+    },
+    {
+      "id": "concept-protected-routes",
+      "type": "concept",
+      "name": "Protected Routes & Role-Based Access",
+      "summary": "App.jsx checks userData from context on every route - if userData exists, renders protected page component; if null, navigates to login - prevents unauthorized access to user-only features",
+      "tags": ["routing", "authentication", "access-control", "react-router"],
+      "relatedNodes": ["app-jsx", "user-context"]
+    },
+    {
+      "id": "concept-data-relationships",
+      "type": "concept",
+      "name": "MongoDB Document Relationships",
+      "summary": "User has array of listing ObjectIds and booking ObjectIds → Listing has host ObjectId pointing to User → Booking has author ObjectId (User) and listing ObjectId (Listing) → Mongoose populates references to retrieve full documents",
+      "tags": ["database", "mongodb", "relationships", "references"],
+      "relatedNodes": ["user-model", "listing-model", "booking-model"]
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "source": "backend-index",
+      "target": "auth-routes",
+      "type": "imports",
+      "label": "imports authRouter"
+    },
+    {
+      "id": "edge-2",
+      "source": "backend-index",
+      "target": "listing-routes",
+      "type": "imports",
+      "label": "imports listingRouter"
+    },
+    {
+      "id": "edge-3",
+      "source": "backend-index",
+      "target": "booking-routes",
+      "type": "imports",
+      "label": "imports bookingRouter"
+    },
+    {
+      "id": "edge-4",
+      "source": "backend-index",
+      "target": "user-routes",
+      "type": "imports",
+      "label": "imports userRouter"
+    },
+    {
+      "id": "edge-5",
+      "source": "backend-index",
+      "target": "db-config",
+      "type": "imports",
+      "label": "imports connectDb"
+    },
+    {
+      "id": "edge-6",
+      "source": "auth-routes",
+      "target": "auth-controller",
+      "type": "uses",
+      "label": "calls signup/login handlers"
+    },
+    {
+      "id": "edge-7",
+      "source": "auth-controller",
+      "target": "user-model",
+      "type": "uses",
+      "label": "queries User collection"
+    },
+    {
+      "id": "edge-8",
+      "source": "auth-controller",
+      "target": "token-config",
+      "type": "imports",
+      "label": "imports getToken"
+    },
+    {
+      "id": "edge-9",
+      "source": "listing-routes",
+      "target": "listing-controller",
+      "type": "uses",
+      "label": "calls listing handlers"
+    },
+    {
+      "id": "edge-10",
+      "source": "listing-routes",
+      "target": "isauth-middleware",
+      "type": "uses",
+      "label": "protects routes with isAuth"
+    },
+    {
+      "id": "edge-11",
+      "source": "listing-routes",
+      "target": "multer-middleware",
+      "type": "uses",
+      "label": "parses multipart form data"
+    },
+    {
+      "id": "edge-12",
+      "source": "listing-controller",
+      "target": "listing-model",
+      "type": "uses",
+      "label": "creates/updates Listing documents"
+    },
+    {
+      "id": "edge-13",
+      "source": "listing-controller",
+      "target": "user-model",
+      "type": "uses",
+      "label": "updates user listings array"
+    },
+    {
+      "id": "edge-14",
+      "source": "listing-controller",
+      "target": "cloudinary-config",
+      "type": "imports",
+      "label": "imports uploadOnCloudinary"
+    },
+    {
+      "id": "edge-15",
+      "source": "booking-routes",
+      "target": "booking-controller",
+      "type": "uses",
+      "label": "calls booking handlers"
+    },
+    {
+      "id": "edge-16",
+      "source": "booking-routes",
+      "target": "isauth-middleware",
+      "type": "uses",
+      "label": "protects routes with isAuth"
+    },
+    {
+      "id": "edge-17",
+      "source": "booking-controller",
+      "target": "booking-model",
+      "type": "uses",
+      "label": "creates/updates Booking documents"
+    },
+    {
+      "id": "edge-18",
+      "source": "booking-controller",
+      "target": "listing-model",
+      "type": "uses",
+      "label": "updates booking arrays and status"
+    },
+    {
+      "id": "edge-19",
+      "source": "booking-controller",
+      "target": "user-model",
+      "type": "uses",
+      "label": "updates user bookings array"
+    },
+    {
+      "id": "edge-20",
+      "source": "user-routes",
+      "target": "user-controller",
+      "type": "uses",
+      "label": "calls user handlers"
+    },
+    {
+      "id": "edge-21",
+      "source": "user-routes",
+      "target": "isauth-middleware",
+      "type": "uses",
+      "label": "protects routes with isAuth"
+    },
+    {
+      "id": "edge-22",
+      "source": "user-controller",
+      "target": "user-model",
+      "type": "uses",
+      "label": "queries User with populated references"
+    },
+    {
+      "id": "edge-23",
+      "source": "isauth-middleware",
+      "target": "token-config",
+      "type": "uses",
+      "label": "verifies JWT token"
+    },
+    {
+      "id": "edge-24",
+      "source": "cloudinary-config",
+      "target": "listing-model",
+      "type": "stores_in",
+      "label": "stores Cloudinary URLs in documents"
+    },
+    {
+      "id": "edge-25",
+      "source": "app-jsx",
+      "target": "user-context",
+      "type": "uses",
+      "label": "reads userData from context"
+    },
+    {
+      "id": "edge-26",
+      "source": "app-jsx",
+      "target": "home-page",
+      "type": "renders",
+      "label": "Route /"
+    },
+    {
+      "id": "edge-27",
+      "source": "app-jsx",
+      "target": "login-page",
+      "type": "renders",
+      "label": "Route /login"
+    },
+    {
+      "id": "edge-28",
+      "source": "app-jsx",
+      "target": "signup-page",
+      "type": "renders",
+      "label": "Route /signup"
+    },
+    {
+      "id": "edge-29",
+      "source": "app-jsx",
+      "target": "addlisting-page",
+      "type": "renders",
+      "label": "Protected route /add-listing"
+    },
+    {
+      "id": "edge-30",
+      "source": "app-jsx",
+      "target": "mylistings-page",
+      "type": "renders",
+      "label": "Protected route /my-listings"
+    },
+    {
+      "id": "edge-31",
+      "source": "app-jsx",
+      "target": "mybookings-page",
+      "type": "renders",
+      "label": "Protected route /my-bookings"
+    },
+    {
+      "id": "edge-32",
+      "source": "app-jsx",
+      "target": "listingdetails-page",
+      "type": "renders",
+      "label": "Route /listing/:id"
+    },
+    {
+      "id": "edge-33",
+      "source": "app-jsx",
+      "target": "editlisting-page",
+      "type": "renders",
+      "label": "Protected route /listings/:id/edit"
+    },
+    {
+      "id": "edge-34",
+      "source": "login-page",
+      "target": "auth-context",
+      "type": "uses",
+      "label": "uses serverUrl and error state"
+    },
+    {
+      "id": "edge-35",
+      "source": "signup-page",
+      "target": "auth-context",
+      "type": "uses",
+      "label": "uses serverUrl and error state"
+    },
+    {
+      "id": "edge-36",
+      "source": "addlisting-page",
+      "target": "listingpage1-component",
+      "type": "uses",
+      "label": "multi-step form step 1"
+    },
+    {
+      "id": "edge-37",
+      "source": "addlisting-page",
+      "target": "listingpage2-component",
+      "type": "uses",
+      "label": "multi-step form step 2"
+    },
+    {
+      "id": "edge-38",
+      "source": "addlisting-page",
+      "target": "listingpage3-component",
+      "type": "uses",
+      "label": "multi-step form step 3"
+    },
+    {
+      "id": "edge-39",
+      "source": "listingpage3-component",
+      "target": "listing-routes",
+      "type": "calls_api",
+      "label": "POST /api/listing/add"
+    },
+    {
+      "id": "edge-40",
+      "source": "home-page",
+      "target": "listing-context",
+      "type": "uses",
+      "label": "reads listings from context"
+    },
+    {
+      "id": "edge-41",
+      "source": "home-page",
+      "target": "cards-component",
+      "type": "renders",
+      "label": "renders listing cards"
+    },
+    {
+      "id": "edge-42",
+      "source": "home-page",
+      "target": "listing-routes",
+      "type": "calls_api",
+      "label": "GET /api/listing/get"
+    },
+    {
+      "id": "edge-43",
+      "source": "listingdetails-page",
+      "target": "listing-routes",
+      "type": "calls_api",
+      "label": "GET /api/listing/get/:id"
+    },
+    {
+      "id": "edge-44",
+      "source": "listingdetails-page",
+      "target": "booking-routes",
+      "type": "calls_api",
+      "label": "POST /api/bookings/create"
+    },
+    {
+      "id": "edge-45",
+      "source": "mylistings-page",
+      "target": "user-routes",
+      "type": "calls_api",
+      "label": "GET /api/user/listings"
+    },
+    {
+      "id": "edge-46",
+      "source": "mylistings-page",
+      "target": "editlisting-page",
+      "type": "navigates_to",
+      "label": "edit listing"
+    },
+    {
+      "id": "edge-47",
+      "source": "mylistings-page",
+      "target": "listing-routes",
+      "type": "calls_api",
+      "label": "DELETE /api/listing/delete/:id"
+    },
+    {
+      "id": "edge-48",
+      "source": "mybookings-page",
+      "target": "user-routes",
+      "type": "calls_api",
+      "label": "GET /api/user/bookings"
+    },
+    {
+      "id": "edge-49",
+      "source": "editlisting-page",
+      "target": "listing-routes",
+      "type": "calls_api",
+      "label": "PUT /api/listing/update/:id"
+    },
+    {
+      "id": "edge-50",
+      "source": "navbar-component",
+      "target": "user-context",
+      "type": "uses",
+      "label": "reads userData for menu state"
+    },
+    {
+      "id": "edge-51",
+      "source": "cards-component",
+      "target": "listingdetails-page",
+      "type": "navigates_to",
+      "label": "click card → details"
+    },
+    {
+      "id": "edge-52",
+      "source": "listing-model",
+      "target": "user-model",
+      "type": "references",
+      "label": "host: ObjectId → User"
+    },
+    {
+      "id": "edge-53",
+      "source": "booking-model",
+      "target": "user-model",
+      "type": "references",
+      "label": "author: ObjectId → User"
+    },
+    {
+      "id": "edge-54",
+      "source": "booking-model",
+      "target": "listing-model",
+      "type": "references",
+      "label": "listing: ObjectId → Listing"
+    },
+    {
+      "id": "edge-55",
+      "source": "user-model",
+      "target": "listing-model",
+      "type": "references",
+      "label": "listings: [ObjectId] → Listings[]"
+    },
+    {
+      "id": "edge-56",
+      "source": "user-model",
+      "target": "booking-model",
+      "type": "references",
+      "label": "bookings: [ObjectId] → Bookings[]"
+    },
+    {
+      "id": "edge-57",
+      "source": "listing-model",
+      "target": "booking-model",
+      "type": "references",
+      "label": "bookings: [ObjectId] → Bookings[]"
+    },
+    {
+      "id": "edge-58",
+      "source": "concept-jwt-auth",
+      "target": "auth-controller",
+      "type": "exemplifies",
+      "label": "implements JWT flow"
+    },
+    {
+      "id": "edge-59",
+      "source": "concept-jwt-auth",
+      "target": "isauth-middleware",
+      "type": "exemplifies",
+      "label": "validates JWT tokens"
+    },
+    {
+      "id": "edge-60",
+      "source": "concept-file-upload",
+      "target": "listing-controller",
+      "type": "exemplifies",
+      "label": "handles file uploads"
+    },
+    {
+      "id": "edge-61",
+      "source": "concept-file-upload",
+      "target": "cloudinary-config",
+      "type": "exemplifies",
+      "label": "uploads to CDN"
+    },
+    {
+      "id": "edge-62",
+      "source": "concept-state-management",
+      "target": "user-context",
+      "type": "exemplifies",
+      "label": "provides user auth state"
+    },
+    {
+      "id": "edge-63",
+      "source": "concept-state-management",
+      "target": "listing-context",
+      "type": "exemplifies",
+      "label": "provides listings data"
+    },
+    {
+      "id": "edge-64",
+      "source": "concept-protected-routes",
+      "target": "app-jsx",
+      "type": "exemplifies",
+      "label": "implements route protection"
+    },
+    {
+      "id": "edge-65",
+      "source": "concept-data-relationships",
+      "target": "user-model",
+      "type": "exemplifies",
+      "label": "document relationships"
+    },
+    {
+      "id": "edge-66",
+      "source": "concept-data-relationships",
+      "target": "listing-model",
+      "type": "exemplifies",
+      "label": "document relationships"
+    },
+    {
+      "id": "edge-67",
+      "source": "concept-data-relationships",
+      "target": "booking-model",
+      "type": "exemplifies",
+      "label": "document relationships"
+    }
+  ],
+  "layers": [
+    {
+      "id": "frontend-layer",
+      "name": "Frontend Layer",
+      "description": "React application with Vite bundler, running on port 5173. Handles UI rendering, user interactions, and client-side routing.",
+      "technology": "React 19.2.0 + Vite 7.3.1",
+      "port": 5173,
+      "files": [
+        "App.jsx",
+        "User.Context.jsx",
+        "AuthContext.jsx",
+        "ListingContext.jsx",
+        "Home.jsx",
+        "Login.jsx",
+        "Signup.jsx",
+        "AddListing.jsx",
+        "ListingPage1.jsx",
+        "ListingPage2.jsx",
+        "ListingPage3.jsx",
+        "ListingDetails.jsx",
+        "MyListings.jsx",
+        "MyBookings.jsx",
+        "EditListing.jsx",
+        "Navbar.jsx",
+        "cards.jsx",
+        "Hyperspeed.jsx"
+      ],
+      "responsibilities": [
+        "Display listings and property details",
+        "Handle user authentication UI (login/signup)",
+        "Manage listing creation/editing forms",
+        "Display user bookings and reservations",
+        "Route protection based on authentication state",
+        "Client-side state management with Context API"
+      ]
+    },
+    {
+      "id": "authentication-layer",
+      "name": "Authentication Layer",
+      "description": "JWT-based authentication system with bcryptjs password hashing. Manages user signup, login, logout, and request verification.",
+      "technology": "JWT + bcryptjs",
+      "files": [
+        "auth.controller.js",
+        "routes.auth.js",
+        "isAuth.js",
+        "token.js"
+      ],
+      "responsibilities": [
+        "User registration with email validation",
+        "Password hashing and verification",
+        "JWT token generation with 7-day expiration",
+        "Token verification middleware for protected routes",
+        "HTTP-only cookie management",
+        "Request authentication verification"
+      ],
+      "keyFeatures": [
+        "Bcryptjs password hashing with salt rounds 10",
+        "JWT tokens stored in HTTP-only cookies",
+        "CORS-enabled for frontend origins (localhost:5173, 5174, 5175)",
+        "Token verification on protected endpoints",
+        "Automatic userId extraction from token"
+      ]
+    },
+    {
+      "id": "file-upload-layer",
+      "name": "File Upload Layer",
+      "description": "Handles multipart form data parsing and image uploads to Cloudinary CDN. Files are processed through Multer and stored permanently on Cloudinary.",
+      "technology": "Multer + Cloudinary",
+      "files": [
+        "multer.js",
+        "cloudinary.js",
+        "listing.controller.js"
+      ],
+      "responsibilities": [
+        "Parse multipart form data with Multer",
+        "Validate file uploads",
+        "Upload files to Cloudinary CDN",
+        "Generate and store permanent URLs",
+        "Clean up local temporary files",
+        "Error handling for upload failures"
+      ],
+      "keyFeatures": [
+        "Lazy initialization of Cloudinary SDK",
+        "Support for 3 image fields per listing",
+        "Automatic local file deletion after upload",
+        "Permanent Cloudinary secure URLs",
+        "Environment-based configuration"
+      ]
+    },
+    {
+      "id": "backend-layer",
+      "name": "Backend Layer",
+      "description": "Express.js REST API running on port 8080. Handles all business logic, data validation, and API endpoint management.",
+      "technology": "Express.js + Node.js",
+      "port": 8080,
+      "files": [
+        "index.js",
+        "auth.controller.js",
+        "listing.controller.js",
+        "booking.controller.js",
+        "user.controller.js",
+        "routes.auth.js",
+        "listing.routes.js",
+        "booking.routes.js",
+        "user.route.js"
+      ],
+      "responsibilities": [
+        "API endpoint implementation",
+        "Request validation and error handling",
+        "Business logic execution",
+        "Database operations",
+        "Response formatting and status codes",
+        "Middleware chaining"
+      ],
+      "apiEndpoints": {
+        "auth": [
+          "POST /api/auth/signup",
+          "POST /api/auth/login",
+          "POST /api/auth/logout"
+        ],
+        "listings": [
+          "POST /api/listing/add",
+          "GET /api/listing/get",
+          "GET /api/listing/get/:id",
+          "PUT /api/listing/update/:id",
+          "DELETE /api/listing/delete/:id"
+        ],
+        "bookings": [
+          "POST /api/bookings/create",
+          "GET /api/bookings/get",
+          "GET /api/bookings/get/:id",
+          "PUT /api/bookings/update/:id",
+          "DELETE /api/bookings/delete/:id"
+        ],
+        "user": [
+          "GET /api/user/profile",
+          "GET /api/user/listings",
+          "GET /api/user/bookings"
+        ]
+      }
+    },
+    {
+      "id": "database-layer",
+      "name": "Database Layer",
+      "description": "MongoDB database with Mongoose ODM. Stores all application data including users, listings, and bookings with defined schemas and relationships.",
+      "technology": "MongoDB + Mongoose ODM",
+      "files": [
+        "db.js",
+        "user.model.js",
+        "listing.model.js",
+        "booking.model.js"
+      ],
+      "responsibilities": [
+        "MongoDB connection management",
+        "Schema definition and validation",
+        "Document relationships and references",
+        "Query execution",
+        "Data persistence"
+      ],
+      "collections": [
+        {
+          "name": "users",
+          "model": "User",
+          "primaryFields": ["name", "email", "password"],
+          "references": ["listings[]", "bookings[]"]
+        },
+        {
+          "name": "listings",
+          "model": "Listing",
+          "primaryFields": ["title", "description", "rent", "city", "landMark", "category"],
+          "references": ["host (User)", "bookings[]"],
+          "cloudinaryFields": ["image1", "image2", "image3"]
+        },
+        {
+          "name": "bookings",
+          "model": "Booking",
+          "primaryFields": ["author", "listing", "checkin", "checkout", "guests", "totalPrice"],
+          "references": ["author (User)", "listing (Listing)"]
+        }
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "step": 1,
+      "title": "Project Overview",
+      "description": "Airbnb Clone is a full-stack MERN application that allows users to list rental properties and make bookings. The system uses JWT authentication, Cloudinary for image storage, and MongoDB for data persistence.",
+      "focusNodes": ["backend-index", "app-jsx"],
+      "keyPoints": [
+        "MERN Stack: MongoDB, Express, React, Node.js",
+        "Runs on ports 8080 (backend) and 5173 (frontend)",
+        "Uses JWT tokens in HTTP-only cookies for authentication",
+        "Images stored on Cloudinary CDN",
+        "React Context API for state management"
+      ],
+      "nextStep": "Authentication System"
+    },
+    {
+      "step": 2,
+      "title": "Authentication System",
+      "description": "Users can signup with email/password (bcryptjs hashing) and login. JWT tokens are generated and stored in HTTP-only cookies. The isAuth middleware protects API endpoints by verifying tokens.",
+      "focusNodes": ["auth-controller", "isauth-middleware", "token-config", "auth-routes"],
+      "keyPoints": [
+        "Signup validates email uniqueness and hashes password with bcryptjs",
+        "JWT tokens expire after 7 days",
+        "Tokens are verified on protected route requests",
+        "UserID is extracted from token and attached to request as req.userId",
+        "HTTP-only cookies prevent XSS attacks"
+      ],
+      "codeFlow": [
+        "1. User submits credentials to POST /api/auth/signup",
+        "2. Controller checks email uniqueness via User model",
+        "3. Password is hashed using bcrypt.hash(password, 10)",
+        "4. New user created and JWT token generated",
+        "5. Token set in HTTP-only cookie and user returned"
+      ],
+      "nextStep": "Listing Management"
+    },
+    {
+      "step": 3,
+      "title": "Listing Management",
+      "description": "Authenticated users can create listings with property details and up to 3 images. Images are uploaded to Cloudinary and permanent URLs are stored in MongoDB. Users can view, edit, and delete their listings.",
+      "focusNodes": ["listing-controller", "listing-routes", "cloudinary-config", "listing-model", "addlisting-page"],
+      "keyPoints": [
+        "addListing receives FormData with 3 image files and property details",
+        "Multer middleware parses multipart data and stores files locally",
+        "Each image uploaded to Cloudinary individually",
+        "Secure URLs returned by Cloudinary stored in database",
+        "Local files deleted after successful upload",
+        "Listing linked to user via host ObjectId"
+      ],
+      "codeFlow": [
+        "1. User selects 3 images and fills form (ListingPage1 → ListingPage3)",
+        "2. Frontend submits FormData to POST /api/listing/add with isAuth middleware",
+        "3. Multer extracts image files and stores in ./public",
+        "4. Controller uploads each image to Cloudinary and gets secure_url",
+        "5. Listing document created with Cloudinary URLs and host: req.userId",
+        "6. Local files deleted, listing ID returned to frontend"
+      ],
+      "nextStep": "Bookings System"
+    },
+    {
+      "step": 4,
+      "title": "Bookings System",
+      "description": "Users can book listings by specifying check-in/check-out dates and guest count. Bookings are stored with references to users and listings. Users can view their booking history.",
+      "focusNodes": ["booking-controller", "booking-routes", "booking-model", "listingdetails-page"],
+      "keyPoints": [
+        "Booking linked to author (User) and listing (Listing)",
+        "Date validation ensures checkout > checkin",
+        "Guest count validated",
+        "Booking status tracked (confirmed/pending/cancelled)",
+        "Total price calculated based on rental rate and date range",
+        "Listing's bookings array updated with booking ID"
+      ],
+      "codeFlow": [
+        "1. User fills booking form on ListingDetails page (checkin, checkout, guests)",
+        "2. Form submitted to POST /api/bookings/create with isAuth middleware",
+        "3. Booking document created with author: req.userId and listing: listingId",
+        "4. Listing's bookings array updated and isBooked flag set",
+        "5. User's bookings array updated",
+        "6. Booking ID returned to frontend for confirmation"
+      ],
+      "nextStep": "Frontend & State Management"
+    },
+    {
+      "step": 5,
+      "title": "Frontend & State Management",
+      "description": "React application uses Context API (no Redux) with 3 providers: UserDataContext (auth state), AuthContext (config), ListingContext (data). Protected routes check userData before rendering user-only pages.",
+      "focusNodes": ["app-jsx", "user-context", "auth-context", "listing-context"],
+      "keyPoints": [
+        "UserDataProvider verifies auth status on app load",
+        "Protected routes use <Navigate to='/login'> if userData is null",
+        "ListingProvider fetches and manages listings data",
+        "AuthContext provides serverUrl and global error/success state",
+        "All contexts wrap App.jsx for global availability"
+      ],
+      "codeFlow": [
+        "1. App.jsx renders with UserDataProvider, AuthProvider, ListingProvider",
+        "2. UserDataProvider checks user auth status on mount (API call to GET /api/user/profile)",
+        "3. App reads userData from context and conditionally renders routes",
+        "4. If userData exists, protected pages render; else Navigate to /login",
+        "5. All child components access contexts via useContext hook"
+      ],
+      "nextStep": "Advanced Features"
+    },
+    {
+      "step": 6,
+      "title": "Advanced Features & Architecture Patterns",
+      "description": "The application demonstrates key architectural patterns: JWT security with middleware, file upload handling with CDN integration, document relationships in MongoDB, and protected routes with context-based access control.",
+      "focusNodes": ["concept-jwt-auth", "concept-file-upload", "concept-data-relationships", "concept-protected-routes"],
+      "keyPoints": [
+        "JWT tokens with HTTP-only cookies provide secure stateless auth",
+        "Cloudinary integration enables scalable image storage without server bloat",
+        "MongoDB relationships (ObjectIds) enable efficient data queries via populate()",
+        "Context-based route protection replaces traditional role-based systems",
+        "Multer → Cloudinary pipeline ensures files never persist on server",
+        "Middleware chaining (isAuth → multer) secures and validates requests"
+      ],
+      "patterns": {
+        "Authentication": "JWT + bcryptjs + HTTP-only cookies + middleware verification",
+        "File Upload": "Multer (multipart parsing) → Cloudinary (CDN) → Delete local → Store URL",
+        "State Management": "Context API with 3 providers avoiding Redux complexity",
+        "Data Relationships": "MongoDB ObjectIds with Mongoose populate() for normalized data",
+        "Route Protection": "Context-based conditional rendering in React Router"
+      },
+      "nextStep": "Complete Overview"
+    },
+    {
+      "step": 7,
+      "title": "Complete Application Flow - End-to-End Walkthrough",
+      "description": "Follow a complete user journey from signup through creating a listing and making a booking. This demonstrates how all layers interact.",
+      "focusNodes": ["backend-index", "app-jsx", "frontend-layer", "backend-layer", "database-layer", "authentication-layer", "file-upload-layer"],
+      "userJourney": [
+        {
+          "phase": "1. User Registration",
+          "steps": [
+            "User navigates to /signup page (SignUp.jsx)",
+            "Enters name, email, password",
+            "Frontend sends POST to /api/auth/signup with credentials",
+            "Backend auth-controller hashes password and creates User document",
+            "JWT token generated and set in HTTP-only cookie",
+            "User redirected to home page with auth state"
+          ]
+        },
+        {
+          "phase": "2. Create Listing",
+          "steps": [
+            "User navigates to /add-listing (protected route)",
+            "Fills 3-step form: details (ListingPage1) → location (ListingPage2) → images (ListingPage3)",
+            "Frontend submits FormData with 3 image files to POST /api/listing/add",
+            "isAuth middleware verifies JWT and extracts userId",
+            "Multer parses multipart data and saves files locally",
+            "Each image uploaded to Cloudinary, returning secure URLs",
+            "Listing document created in MongoDB with host: userId",
+            "User's listings array updated",
+            "Local files cleaned up"
+          ]
+        },
+        {
+          "phase": "3. Browse & Book Listing",
+          "steps": [
+            "User navigates to /listing/:id (ListingDetails page)",
+            "Frontend fetches listing via GET /api/listing/get/:id",
+            "Images displayed from Cloudinary URLs, all property details shown",
+            "User fills booking form with checkin/checkout dates and guest count",
+            "Frontend submits POST to /api/bookings/create with booking details",
+            "isAuth middleware verifies JWT",
+            "Booking document created with author: userId, listing: listingId",
+            "Listing's isBooked flag updated, bookings array updated",
+            "User's bookings array updated",
+            "Booking confirmed and user sees success message"
+          ]
+        },
+        {
+          "phase": "4. View History",
+          "steps": [
+            "User navigates to /my-listings (protected route)",
+            "Frontend fetches GET /api/user/listings (isAuth protected)",
+            "All user's listings displayed with edit/delete options",
+            "User can click edit to update listing or delete to remove",
+            "User navigates to /my-bookings (protected route)",
+            "Frontend fetches GET /api/user/bookings (isAuth protected)",
+            "All user's bookings displayed with listing details and dates"
+          ]
+        }
+      ],
+      "keyInteractions": [
+        "Frontend sends requests with JWT in cookies (automatic browser behavior)",
+        "Backend middleware verifies JWT and attaches userId to request",
+        "Controllers use userId to ensure data isolation and ownership",
+        "MongoDB relationships enable efficient multi-document queries",
+        "Cloudinary URLs provide fast, reliable image delivery",
+        "Context providers sync state across all React components"
+      ],
+      "nextStep": "End of Tour"
+    }
+  ],
+  "summary": {
+    "totalNodes": 67,
+    "totalEdges": 67,
+    "keyTechnologies": [
+      "Node.js + Express.js for REST API",
+      "React 19.2.0 + Vite for frontend",
+      "MongoDB + Mongoose for data persistence",
+      "JWT for stateless authentication",
+      "bcryptjs for password security",
+      "Cloudinary for CDN image storage",
+      "React Context API for state management",
+      "Tailwind CSS for styling"
+    ],
+    "architectureLayers": 5,
+    "mainFlows": [
+      "Authentication: User Registration → Password Hashing → JWT Generation",
+      "Listing Creation: Form Submission → File Upload → Cloudinary → Database Storage",
+      "Booking Process: User Selection → Date Validation → Record Creation → History Tracking",
+      "Protected Routes: Context Check → Authentication Verification → Conditional Rendering"
+    ],
+    "dataModels": 3,
+    "apiEndpoints": 19,
+    "contextProviders": 3,
+    "middleware": 2
+  }
+}
